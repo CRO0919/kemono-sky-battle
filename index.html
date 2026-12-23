@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>けものスカイバトル</title>
+<meta name="claude:search" content="動物のキャラクター12体で戦う3D対戦アクションゲーム。相手を場外へ吹き飛ばす乱闘型で、オンラインで最大8人、CPU戦、練習、勝ち抜き戦がある。キーボード、ゲームパッド、スマホの画面ボタンで操作する。明るいアニメ調の空の舞台。">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+html,body{margin:0;height:100%;background:#241c3a;overflow:hidden;touch-action:none;color-scheme:dark;font:16px/1.5 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Noto Sans JP",sans-serif}
+#canvas{display:block;outline:none;width:100%;height:100%}
+#canvas.turn{position:fixed;left:0;top:0;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+#hint{display:none;font-weight:700;margin:0}
+@media (pointer:coarse) and (orientation:portrait){#hint{display:block}}
+#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(circle at 50% 42%,#ffe27a 0 min(30vh,34vw),#5cc4f2 calc(min(30vh,34vw) + 1px));color:#2b1f45;text-align:center;border:0;width:100%;font:inherit;padding:16px}
+#cover img{width:min(38vh,60vw);border-radius:28px;border:5px solid #2b1f45}
+#cover h1{margin:0;font-size:clamp(28px,6vw,46px);line-height:1.1;font-weight:900}
+#bar{width:min(320px,70vw);height:16px;border-radius:9px;background:#2b1f45;padding:3px;box-sizing:border-box}
+#bar i{display:block;height:100%;width:0;border-radius:6px;background:#ffd23c}
+#msg{font-weight:700;min-height:1.5em;max-width:36em}
+#cover.ready{cursor:pointer}#cover.ready #bar{display:none}
+#cover.ready #msg{background:#ff4d42;color:#fff;padding:12px 30px;border-radius:30px;font-size:20px;border:4px solid #2b1f45}
+#cover[hidden]{display:none}
+</style>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0">お使いのブラウザでは表示できません。</canvas>
+<button id="cover" type="button"><img src="cover.png" alt=""><h1>けものスカイバトル</h1><span id="bar"><i></i></span><span id="msg">読みこみ中…</span><span id="hint">スマホを横にして持ってください</span></button>
+<script src="peerjs.min.js"></script>
+<script src="p2p.js"></script>
+<script>
+// 分けて置いた大きなファイルを、つないで元に戻す
+{
+const PLAN={"index.wasm": ["wasm", 3, 32012415, 9538443], "index.pck": ["pck", 8, 24728480, 24131499]},V='ec4284ac',real=window.fetch.bind(window);
+window.fetch=(u,o)=>{const name=String(u?.url||u).split('/').pop().split('?')[0],p=PLAN[name];if(!p)return real(u,o);
+ const get=async i=>{const url=`data-${p[0]}${String(i).padStart(2,'0')}.bin?v=${V}`;for(let k=0;;k++){try{const r=await real(url);if(!r.ok)throw Error(r.status);return new Uint8Array(await r.arrayBuffer())}catch(e){if(k>3)throw e;await new Promise(r=>setTimeout(r,600*(k+1)))}}};
+ const jobs=Array.from({length:p[1]},(_,i)=>get(i));jobs.forEach(j=>j.catch(()=>{}));let i=0;
+ const body=new ReadableStream({async pull(c){if(i>=jobs.length)return c.close();c.enqueue(await jobs[i++])}}).pipeThrough(new DecompressionStream('gzip'));
+ return Promise.resolve(new Response(body,{headers:{'content-type':name.endsWith('wasm')?'application/wasm':'application/octet-stream'}}))};
+}
+</script>
+<script>
+// スマホを縦に持っているときは、画面を90度回して横向きで出す。
+{
+window.ksbTouch=matchMedia('(pointer:coarse)').matches&&navigator.maxTouchPoints>0;
+const canvas=document.getElementById('canvas');let w=0,turn=false;
+window.ksbTurn=()=>{if(innerWidth!==w){w=innerWidth;turn=window.ksbTouch&&innerHeight>innerWidth;canvas.classList.toggle('turn',turn)}return turn};
+}
+// ゲームとページの「room」機能の橋渡し。ゲーム側は net/web_link.gd。
+{
+let room=null,st=0;const sent=new Map();
+// この人を見分ける番号。ページを開き直しても同じ。同じブラウザで2枚開いたら、2枚目は別の番号にする。
+let uid=Math.random().toString(36).slice(2,12);
+(async()=>{let base=uid;try{base=localStorage.getItem('ksb_uid')||uid;localStorage.setItem('ksb_uid',base)}catch(e){}
+for(let i=0;i<9;i++){const id=base+(i?'-'+i:'');const ok=await new Promise(r=>{try{navigator.locks.request('ksb_'+id,{ifAvailable:true},l=>{r(!!l);return l?new Promise(()=>{}):undefined}).catch(()=>r(true))}catch(e){r(true)}});if(ok){uid=id;break}}})();
+const list=()=>{try{return room?room.peers().filter(p=>p.kind!=='agent'):[]}catch(e){return[]}};
+const mine=()=>list().find(p=>p.sameTab);
+window.ksbNet=window.ksbP2P?window.ksbP2P(()=>uid):{
+ kind:()=>'room',
+ enter(){},
+ status:()=>st===1&&!mine()?0:st,
+ uid:()=>uid,
+ linked:()=>{try{return st===1&&!!mine()&&(room.connected?room.connected():true)?1:0}catch(e){return 0}},
+ me:()=>mine()?.peer||'',
+ here:()=>JSON.stringify(list().map(p=>p.peer)),
+ all:()=>JSON.stringify(list().map(p=>({p:p.peer,me:p.sameTab,d:p.presence}))),
+ reset(){sent.clear()},
+ changed(){const o=[];for(const p of list())if(!p.sameTab&&sent.get(p.peer)!==p.presence){sent.set(p.peer,p.presence);o.push({p:p.peer,d:p.presence})}return o.length?JSON.stringify(o):''},
+ put(j){room?.presence(JSON.parse(j)).catch(e=>{if(['not_granted','revoked','capability_disabled','capability_removed'].includes(e?.code))st=2;else console.warn('room',e?.code,e?.message)})},
+ clear(){room?.presence({v:null,fp:null,h:null,r:null,L:null,m:null,k:null,y:null,c:null,a:null,n:null,u:null,j:null,g:null,s0:null,s1:null,s2:null,s3:null,s4:null,s5:null,s6:null,s7:null,z:null}).catch(()=>{})},
+};
+const dead=()=>{st=2};
+if(!window.ksbP2P)(async()=>{try{room=await window.claude?.use?.('room')??null}catch(e){}if(!room){st=2;return}room.onPeers(()=>{},dead);room.onConnection(()=>{},dead);st=1;window.ksbNet.clear()})();
+}
+</script>
+<script src="index.js"></script>
+<script>
+{
+const CONFIG={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":24728480,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};
+const cover=document.getElementById('cover'),msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),canvas=document.getElementById('canvas');
+const fail=t=>{msg.textContent=t};
+const missing=Engine.getMissingFeatures({threads:false});
+if(missing.length)fail('このブラウザでは動きません。ChromeかSafariの新しい版で開いてください。');
+else new Engine(CONFIG).startGame({onProgress(n,all){if(all>0){bar.style.width=(n/all*100).toFixed(1)+'%';msg.textContent=n<all?`読みこみ中… ${(n/1048576).toFixed(0)}／${(all/1048576).toFixed(0)}MB`:'準備中…'}}})
+ .then(()=>{cover.classList.add('ready');msg.textContent='タップしてはじめる';const go=()=>{cover.hidden=true;canvas.focus();
+  // 使える機種では、全画面の横向きにする。使えなくてもそのまま遊べる
+  if(window.ksbTouch&&document.fullscreenEnabled)document.documentElement.requestFullscreen().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})};cover.onclick=go;cover.focus()})
+ .catch(e=>fail('起動できませんでした：'+(e?.message||e)));
+}
+</script>
+</body>
+</html>
+
