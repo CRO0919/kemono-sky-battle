@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>けものスカイバトル</title>
-<meta name="claude:search" content="動物のキャラクター12体で戦う3D対戦アクションゲーム。相手を場外へ吹き飛ばす乱闘型で、オンラインで最大8人、CPU戦、練習、勝ち抜き戦がある。キーボード、ゲームパッド、スマホの画面ボタンで操作する。明るいアニメ調の空の舞台。">
+<title>アニマルパワーブロス</title>
+<meta name="claude:search" content="動物のキャラクター24体で戦う3D対戦アクションゲーム。相手を場外へ吹き飛ばす乱闘型で、オンラインで最大8人、CPU戦、練習、勝ち抜き戦がある。キーボード、ゲームパッド、スマホの画面ボタンで操作する。明るいアニメ調の空の舞台。">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
 html,body{margin:0;height:100%;background:#241c3a;overflow:hidden;touch-action:none;color-scheme:dark;font:16px/1.5 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Noto Sans JP",sans-serif}
@@ -25,13 +25,13 @@ html,body{margin:0;height:100%;background:#241c3a;overflow:hidden;touch-action:n
 </head>
 <body>
 <canvas id="canvas" tabindex="0">お使いのブラウザでは表示できません。</canvas>
-<button id="cover" type="button"><img src="cover.png" alt=""><h1>けものスカイバトル</h1><span id="bar"><i></i></span><span id="msg">読みこみ中…</span><span id="hint">スマホを横にして持ってください</span></button>
+<button id="cover" type="button"><img src="cover.png" alt=""><h1>アニマルパワーブロス</h1><span id="bar"><i></i></span><span id="msg">読みこみ中…</span><span id="hint">スマホを横にして持ってください</span></button>
 <script src="peerjs.min.js"></script>
 <script src="p2p.js"></script>
 <script>
 // 分けて置いた大きなファイルを、つないで元に戻す
 {
-const PLAN={"index.wasm": ["wasm", 3, 32012415, 9538443], "index.pck": ["pck", 8, 24728480, 24131499]},V='ec4284ac',real=window.fetch.bind(window);
+const PLAN={"index.wasm": ["wasm", 3, 32012415, 9538443], "index.pck": ["pck", 8, 25256348, 24265738]},V='4eb2497b',real=window.fetch.bind(window);
 window.fetch=(u,o)=>{const name=String(u?.url||u).split('/').pop().split('?')[0],p=PLAN[name];if(!p)return real(u,o);
  const get=async i=>{const url=`data-${p[0]}${String(i).padStart(2,'0')}.bin?v=${V}`;for(let k=0;;k++){try{const r=await real(url);if(!r.ok)throw Error(r.status);return new Uint8Array(await r.arrayBuffer())}catch(e){if(k>3)throw e;await new Promise(r=>setTimeout(r,600*(k+1)))}}};
  const jobs=Array.from({length:p[1]},(_,i)=>get(i));jobs.forEach(j=>j.catch(()=>{}));let i=0;
@@ -76,7 +76,7 @@ if(!window.ksbP2P)(async()=>{try{room=await window.claude?.use?.('room')??null}c
 <script src="index.js"></script>
 <script>
 {
-const CONFIG={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":24728480,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};
+const CONFIG={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":25256348,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};
 const cover=document.getElementById('cover'),msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),canvas=document.getElementById('canvas');
 const fail=t=>{msg.textContent=t};
 const missing=Engine.getMissingFeatures({threads:false});
