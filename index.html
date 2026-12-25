@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>アニマルパワーブロス</title>
-<meta name="claude:search" content="動物のキャラクター24体で戦う3D対戦アクションゲーム。相手を場外へ吹き飛ばす乱闘型で、オンラインで最大8人、CPU戦、練習、勝ち抜き戦がある。キーボード、ゲームパッド、スマホの画面ボタンで操作する。明るいアニメ調の空の舞台。">
+<meta name="claude:search" content="動物のキャラクター26体で戦う3D対戦アクションゲーム。相手を場外へ吹き飛ばす乱闘型で、オンラインで最大8人、CPU戦、練習、勝ち抜き戦がある。キーボード、ゲームパッド、スマホの画面ボタンで操作する。明るいアニメ調の空の舞台。">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
 html,body{margin:0;height:100%;background:#241c3a;overflow:hidden;touch-action:none;color-scheme:dark;font:16px/1.5 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Noto Sans JP",sans-serif}
@@ -11,9 +11,8 @@ html,body{margin:0;height:100%;background:#241c3a;overflow:hidden;touch-action:n
 #canvas.turn{position:fixed;left:0;top:0;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
 #hint{display:none;font-weight:700;margin:0}
 @media (pointer:coarse) and (orientation:portrait){#hint{display:block}}
-#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:radial-gradient(circle at 50% 42%,#ffe27a 0 min(30vh,34vw),#5cc4f2 calc(min(30vh,34vw) + 1px));color:#2b1f45;text-align:center;border:0;width:100%;font:inherit;padding:16px}
-#cover img{width:min(38vh,60vw);border-radius:28px;border:5px solid #2b1f45}
-#cover h1{margin:0;font-size:clamp(28px,6vw,46px);line-height:1.1;font-weight:900}
+#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#5cc4f2,#c9efff);color:#2b1f45;text-align:center;border:0;width:100%;font:inherit;padding:16px}
+#cover img{width:min(92vh,86vw,760px)}
 #bar{width:min(320px,70vw);height:16px;border-radius:9px;background:#2b1f45;padding:3px;box-sizing:border-box}
 #bar i{display:block;height:100%;width:0;border-radius:6px;background:#ffd23c}
 #msg{font-weight:700;min-height:1.5em;max-width:36em}
@@ -27,18 +26,18 @@ html,body{margin:0;height:100%;background:#241c3a;overflow:hidden;touch-action:n
 <style>#wide{position:fixed;right:12px;top:12px;z-index:2;border:3px solid #2b1f45;border-radius:22px;background:#fff3d6;color:#2b1f45;font:700 16px/1.3 inherit;font-family:inherit;padding:9px 16px}#how{position:fixed;inset:0;z-index:3;display:grid;place-content:center;background:rgba(36,28,58,.93);color:#fff;padding:20px;font-size:17px}#how div{max-width:30em}#how b{color:#ffd23c}#how ol{padding-left:1.4em;margin:10px 0 18px}#how li{margin:7px 0}#how button{border:0;border-radius:22px;background:#ffd23c;color:#2b1f45;font:inherit;font-weight:700;padding:10px 26px}#wide[hidden],#how[hidden]{display:none}</style>
 <script>
 // 前の版の画面が残っていたら、最新の版に切り替える
-{const V='5414886b';fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{let was='';try{was=sessionStorage.getItem('ksb_v')}catch(e){}if(j.v&&j.v!==V&&was!==j.v){try{sessionStorage.setItem('ksb_v',j.v)}catch(e){return}location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(()=>{})}
+{const V='36d41e36';fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{let was='';try{was=sessionStorage.getItem('ksb_v')}catch(e){}if(j.v&&j.v!==V&&was!==j.v){try{sessionStorage.setItem('ksb_v',j.v)}catch(e){return}location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(()=>{})}
 </script>
 </head>
 <body>
 <canvas id="canvas" tabindex="0">お使いのブラウザでは表示できません。</canvas>
-<button id="cover" type="button"><img src="cover.png" alt=""><h1>アニマルパワーブロス</h1><span id="bar"><i></i></span><span id="msg">読みこみ中…</span><span id="hint">スマホを横にして持ってください</span></button>
+<button id="cover" type="button"><img src="cover.png" alt="アニマルパワーブロス"><span id="bar"><i></i></span><span id="msg">読みこみ中…</span><span id="hint">スマホを横にして持ってください</span></button>
 <script src="peerjs.min.js"></script>
 <script src="p2p.js"></script>
 <script>
 // 分けて置いた大きなファイルを、つないで元に戻す
 {
-const PLAN={"index.wasm": ["wasm", 3, 32012415, 9538443], "index.pck": ["pck", 8, 25256780, 24267325]},V='5414886b',real=window.fetch.bind(window);
+const PLAN={"index.wasm": ["wasm", 3, 32012415, 9538443], "index.pck": ["pck", 9, 30778088, 29657834]},V='36d41e36',real=window.fetch.bind(window);
 window.fetch=(u,o)=>{const name=String(u?.url||u).split('/').pop().split('?')[0],p=PLAN[name];if(!p)return real(u,o);
  const get=async i=>{const url=`data-${p[0]}${String(i).padStart(2,'0')}.bin?v=${V}`;for(let k=0;;k++){try{const r=await real(url);if(!r.ok)throw Error(r.status);return new Uint8Array(await r.arrayBuffer())}catch(e){if(k>3)throw e;await new Promise(r=>setTimeout(r,600*(k+1)))}}};
  const jobs=Array.from({length:p[1]},(_,i)=>get(i));jobs.forEach(j=>j.catch(()=>{}));let i=0;
@@ -91,7 +90,7 @@ if(!window.ksbP2P)(async()=>{try{room=await window.claude?.use?.('room')??null}c
 <script src="index.js"></script>
 <script>
 {
-const CONFIG={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":25256780,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};
+const CONFIG={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":30778088,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};
 const cover=document.getElementById('cover'),msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),canvas=document.getElementById('canvas');
 const fail=t=>{msg.textContent=t};
 const missing=Engine.getMissingFeatures({threads:false});
