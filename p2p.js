@@ -85,3 +85,17 @@ window.ksbP2P=getUid=>({
  clear(){for(const [,p] of P){send(p.conn,{bye:1});const c=p.conn;setTimeout(()=>{try{c.close()}catch(e){}},150)}P.clear();want.clear();seen.clear();const a=peer,b=desk;peer=desk=null;gen++;host=false;code='';mine={};seq={};n=0;dirty.clear();setTimeout(()=>{a?.destroy();b?.destroy()},200)},
 });
 }
+
+// 記録の引き継ぎ。6けたの番号で2台を直接つなぎ、おたがいの記録を渡し合う。どこにも保存しない。画面を閉じると番号は消える。
+{
+const PRE='kemono-move-v1-',OPT=window.KSB_PEER||{};let peer=null,st={s:'',code:'',got:''};
+const end=()=>{try{peer?.destroy()}catch(e){}peer=null};
+const talk=(c,text)=>{c.on('open',()=>{try{c.send(text)}catch(e){}});c.on('data',t=>{if(typeof t==='string'&&t.length<200000){st.got=t;st.s='done';setTimeout(end,4000)}});c.on('error',()=>{})};
+window.ksbMove={
+ give(text){end();const code=String(Math.floor(Math.random()*900000)+100000);st={s:'open',code,got:''};const p=peer=new Peer(PRE+code,OPT);
+  p.on('open',()=>{if(peer===p)st.s='wait'});p.on('connection',c=>talk(c,text));p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id')this.give(text);else if(st.s!=='done')st.s='fail'})},
+ take(code,text){end();st={s:'find',code,got:''};const p=peer=new Peer(OPT);
+  p.on('open',()=>talk(p.connect(PRE+code,{reliable:true,serialization:'raw'}),text));p.on('error',e=>{if(peer===p&&st.s!=='done')st.s=e.type==='peer-unavailable'?'none':'fail'});
+  setTimeout(()=>{if(peer===p&&st.s==='find'){st.s='none';end()}},15000)},
+ state:()=>JSON.stringify(st),stop(){end();st={s:'',code:'',got:''}}};
+}
