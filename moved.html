@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>バイバイ！アニマルズ</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;background:linear-gradient(#5cc4f2,#c9efff);color:#2b1f45;text-align:center;padding:16px;box-sizing:border-box;font:700 18px/1.6 "Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif}img{width:min(60vw,320px)}p{margin:0}a{background:#ff4d42;color:#fff;padding:12px 30px;border-radius:30px;border:4px solid #2b1f45;text-decoration:none}</style></head>
+<body><img src="cover.png" alt=""><p></p><a href="./"></a>
+<script>
+let l='';try{l=localStorage.getItem('ksb_lang')||''}catch(e){}
+const T={ja:['ゲームは、あとから開いたタブで動いています。このタブは閉じてください。','このタブで遊ぶ'],en:['The game is running in the tab you opened last. You can close this one.','Play in this tab'],zh:['游戏正在最后打开的标签页中运行。请关闭此标签页。','在此标签页游玩'],tw:['遊戲正在最後開啟的分頁中執行。請關閉此分頁。','在此分頁遊玩'],ko:['게임은 마지막에 연 탭에서 실행 중입니다. 이 탭은 닫아 주세요.','이 탭에서 플레이']},t=T[l]||T.ja;
+document.querySelector('p').textContent=t[0];document.querySelector('a').textContent=t[1];
+</script></body></html>
