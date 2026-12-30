@@ -16,8 +16,8 @@ html,body{margin:0;height:100%;background:#241c3a;overflow:hidden;touch-action:n
 #bar{width:min(320px,70vw);height:16px;border-radius:9px;background:#2b1f45;padding:3px;box-sizing:border-box}
 #bar i{display:block;height:100%;width:0;border-radius:6px;background:#ffd23c}
 #msg{font-weight:700;min-height:1.5em;max-width:36em}
-#cover.ready{cursor:pointer}#cover.ready #bar{display:none}
-#cover.ready #msg{background:#ff4d42;color:#fff;padding:12px 30px;border-radius:30px;font-size:20px;border:4px solid #2b1f45}
+#cover{cursor:pointer}#cover.ready #bar,#cover.ready #msg,#cover.go #go,#cover.bad #go{visibility:hidden}
+#go{background:#ff4d42;color:#fff;padding:12px 30px;border-radius:30px;font-size:20px;border:4px solid #2b1f45}
 #cover[hidden]{display:none}
 #voice{position:fixed;inset:0;z-index:5;overflow:auto;background:rgba(36,28,58,.82);display:grid;touch-action:auto}
 #voice form{color-scheme:light;accent-color:#ff4d42;margin:auto;box-sizing:border-box;width:min(620px,94vw);display:grid;gap:8px;background:#fff3d6;color:#2b1f45;border:4px solid #2b1f45;border-radius:22px;padding:14px 18px}
@@ -28,7 +28,7 @@ html,body{margin:0;height:100%;background:#241c3a;overflow:hidden;touch-action:n
 </style>
 <script>
 // ことば。?lang=en などの指定 → 前に選んだもの → 機器のことば、の順で決める。ゲーム側は ui/lang.gd
-{const C=['ja','en','zh','tw','ko'],T={"title":["バイバイ！アニマルズ","BYE BYE ANIMALS","BYE BYE ANIMALS","BYE BYE ANIMALS","BYE BYE ANIMALS"],"nocanvas":["お使いのブラウザでは表示できません。","This browser can't show the game.","您的浏览器无法显示本游戏。","您的瀏覽器無法顯示本遊戲。","이 브라우저에서는 표시할 수 없습니다."],"load":["読みこみ中…","Loading…","加载中…","載入中…","불러오는 중…"],"ready":["準備中…","Getting ready…","准备中…","準備中…","준비 중…"],"turn":["スマホを横にして持ってください","Turn your phone sideways","请将手机横过来","請將手機橫過來","휴대폰을 가로로 들어 주세요"],"tap":["タップしてはじめる","Tap to start","点击开始","點擊開始","눌러서 시작"],"old":["このブラウザでは動きません。ChromeかSafariの新しい版で開いてください。","This browser can't run the game. Please use a recent version of Chrome or Safari.","此浏览器无法运行，请使用新版Chrome或Safari。","此瀏覽器無法執行，請使用新版Chrome或Safari。","이 브라우저에서는 실행되지 않습니다. 최신 Chrome이나 Safari로 열어 주세요."],"fail":["起動できませんでした：","Couldn't start: ","启动失败：","啟動失敗：","시작하지 못했습니다: "],"v0":["ご意見・ご要望","Feedback","意见反馈","意見回饋","의견・요청"],"v1":["選んでから書くと、どこを直せばいいか、はっきり伝わります。","Pick a topic first so we know exactly what to fix.","先选择项目，更容易让我们明白要改哪里。","先選擇項目，更容易讓我們明白要改哪裡。","먼저 항목을 고르면 어디를 고쳐야 할지 분명히 전해집니다."],"v2":["ここに書く（800文字まで）","Write here (up to 800 characters)","写在这里（最多800字）","寫在這裡（最多800字）","여기에 쓰기(800자까지)"],"v4":["文の中に、名前や電話番号などを書かないでください。いっしょに送るのは、ゲームの版だけです。", "Please don't include names or phone numbers in your text. Only the game version is sent along with it.", "请不要在文字中写名字或电话号码。一并发送的只有游戏版本。", "請不要在文字中寫名字或電話號碼。一併傳送的只有遊戲版本。", "글에 이름이나 전화번호를 쓰지 마세요. 함께 보내는 것은 게임 버전뿐입니다."],"v7":["くわしく書く（800文字まで。選んだだけでも送れます）","Tell us more (up to 800 characters; you can also send just your choices)","详细说明（最多800字，只选择也可以发送）","詳細說明（最多800字，只選擇也可以傳送）","자세히 쓰기(800자까지, 고르기만 해도 보낼 수 있습니다)"],"v5":["やめる","Cancel","取消","取消","그만두기"],"v6":["送る","Send","发送","傳送","보내기"],"wide":["全画面で遊ぶ方法","Play full screen","全屏游玩方法","全螢幕遊玩方法","전체 화면으로 노는 법"],"h0":["iPhoneで、タブを出さずに遊ぶ方法","How to hide the tabs on iPhone","在iPhone上隐藏标签栏的方法","在iPhone上隱藏分頁列的方法","iPhone에서 탭 없이 노는 방법"],"h1":["共有ボタン（四角から上向きの矢印）を押す。見あたらないときは「…」の中にあります。","Press the Share button (a square with an up arrow). If you can't see it, look under \"…\".","点击分享按钮（方框加向上箭头）。找不到时在“…”里。","點擊分享按鈕（方框加向上箭頭）。找不到時在「…」裡。","공유 버튼(네모에서 위로 향한 화살표)을 누릅니다. 안 보이면 \"…\" 안에 있습니다."],"h2":["「ホーム画面に追加」を選ぶ。","Choose \"Add to Home Screen\".","选择“添加到主屏幕”。","選擇「加入主畫面」。","\"홈 화면에 추가\"를 고릅니다."],"h3":["ホーム画面にできたアイコンから開く。","Open it from the new icon on your Home Screen.","从主屏幕上的新图标打开。","從主畫面上的新圖示開啟。","홈 화면에 생긴 아이콘으로 엽니다."],"h4":["とじる","Close","关闭","關閉","닫기"]};
+{const C=['ja','en','zh','tw','ko'],T={"title":["バイバイ！アニマルズ","BYE BYE ANIMALS","BYE BYE ANIMALS","BYE BYE ANIMALS","BYE BYE ANIMALS"],"nocanvas":["お使いのブラウザでは表示できません。","This browser can't show the game.","您的浏览器无法显示本游戏。","您的瀏覽器無法顯示本遊戲。","이 브라우저에서는 표시할 수 없습니다."],"load":["読みこみ中…","Loading…","加载中…","載入中…","불러오는 중…"],"ready":["準備中…","Getting ready…","准备中…","準備中…","준비 중…"],"turn":["スマホを横にして持ってください","Turn your phone sideways","请将手机横过来","請將手機橫過來","휴대폰을 가로로 들어 주세요"],"tap":["はじめる","Start","开始","開始","시작"],"old":["このブラウザでは動きません。ChromeかSafariの新しい版で開いてください。","This browser can't run the game. Please use a recent version of Chrome or Safari.","此浏览器无法运行，请使用新版Chrome或Safari。","此瀏覽器無法執行，請使用新版Chrome或Safari。","이 브라우저에서는 실행되지 않습니다. 최신 Chrome이나 Safari로 열어 주세요."],"fail":["起動できませんでした：","Couldn't start: ","启动失败：","啟動失敗：","시작하지 못했습니다: "],"v0":["ご意見・ご要望","Feedback","意见反馈","意見回饋","의견・요청"],"v1":["選んでから書くと、どこを直せばいいか、はっきり伝わります。","Pick a topic first so we know exactly what to fix.","先选择项目，更容易让我们明白要改哪里。","先選擇項目，更容易讓我們明白要改哪裡。","먼저 항목을 고르면 어디를 고쳐야 할지 분명히 전해집니다."],"v2":["ここに書く（800文字まで）","Write here (up to 800 characters)","写在这里（最多800字）","寫在這裡（最多800字）","여기에 쓰기(800자까지)"],"v4":["文の中に、名前や電話番号などを書かないでください。いっしょに送るのは、ゲームの版だけです。", "Please don't include names or phone numbers in your text. Only the game version is sent along with it.", "请不要在文字中写名字或电话号码。一并发送的只有游戏版本。", "請不要在文字中寫名字或電話號碼。一併傳送的只有遊戲版本。", "글에 이름이나 전화번호를 쓰지 마세요. 함께 보내는 것은 게임 버전뿐입니다."],"v7":["くわしく書く（800文字まで。選んだだけでも送れます）","Tell us more (up to 800 characters; you can also send just your choices)","详细说明（最多800字，只选择也可以发送）","詳細說明（最多800字，只選擇也可以傳送）","자세히 쓰기(800자까지, 고르기만 해도 보낼 수 있습니다)"],"v5":["やめる","Cancel","取消","取消","그만두기"],"v6":["送る","Send","发送","傳送","보내기"],"wide":["全画面で遊ぶ方法","Play full screen","全屏游玩方法","全螢幕遊玩方法","전체 화면으로 노는 법"],"h0":["iPhoneで、タブを出さずに遊ぶ方法","How to hide the tabs on iPhone","在iPhone上隐藏标签栏的方法","在iPhone上隱藏分頁列的方法","iPhone에서 탭 없이 노는 방법"],"h1":["共有ボタン（四角から上向きの矢印）を押す。見あたらないときは「…」の中にあります。","Press the Share button (a square with an up arrow). If you can't see it, look under \"…\".","点击分享按钮（方框加向上箭头）。找不到时在“…”里。","點擊分享按鈕（方框加向上箭頭）。找不到時在「…」裡。","공유 버튼(네모에서 위로 향한 화살표)을 누릅니다. 안 보이면 \"…\" 안에 있습니다."],"h2":["「ホーム画面に追加」を選ぶ。","Choose \"Add to Home Screen\".","选择“添加到主屏幕”。","選擇「加入主畫面」。","\"홈 화면에 추가\"를 고릅니다."],"h3":["ホーム画面にできたアイコンから開く。","Open it from the new icon on your Home Screen.","从主屏幕上的新图标打开。","從主畫面上的新圖示開啟。","홈 화면에 생긴 아이콘으로 엽니다."],"h4":["とじる","Close","关闭","關閉","닫기"]};
 const pick=s=>{s=String(s||'').toLowerCase();if(C.includes(s))return s;if(/^zh/.test(s))return /tw|hk|mo|hant/.test(s)?'tw':'zh';return s.startsWith('ja')?'ja':s.startsWith('ko')?'ko':''};
 let got='';try{got=localStorage.getItem('ksb_lang')||''}catch(e){}
 const ask=pick(new URLSearchParams(location.search).get('lang'));
@@ -43,7 +43,7 @@ window.ksbSay=c=>{window.ksbLang=c;try{localStorage.setItem('ksb_lang',c)}catch(
 <style>#wide{position:fixed;right:12px;top:12px;z-index:2;border:3px solid #2b1f45;border-radius:22px;background:#fff3d6;color:#2b1f45;font:700 16px/1.3 inherit;font-family:inherit;padding:9px 16px}#how{position:fixed;inset:0;z-index:3;display:grid;place-content:center;background:rgba(36,28,58,.93);color:#fff;padding:20px;font-size:17px}#how div{max-width:30em}#how b{color:#ffd23c}#how ol{padding-left:1.4em;margin:10px 0 18px}#how li{margin:7px 0}#how button{border:0;border-radius:22px;background:#ffd23c;color:#2b1f45;font:inherit;font-weight:700;padding:10px 26px}#wide[hidden],#how[hidden]{display:none}</style>
 <script>
 // 前の版の画面が残っていたら、最新の版に切り替える
-{const V='984d925a';fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{let was='';try{was=sessionStorage.getItem('ksb_v')}catch(e){}if(j.v&&j.v!==V&&was!==j.v){try{sessionStorage.setItem('ksb_v',j.v)}catch(e){return}location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(()=>{})}
+{const V='62f04865';fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{let was='';try{was=sessionStorage.getItem('ksb_v')}catch(e){}if(j.v&&j.v!==V&&was!==j.v){try{sessionStorage.setItem('ksb_v',j.v)}catch(e){return}location.replace(location.pathname+'?v='+j.v+location.hash)}}).catch(()=>{})}
 </script>
 <script>
 // スマホとタブレットだけ。同じブラウザで何枚開いても、最後に開いた1枚だけで動かす。画面を離れている間は、音も止める
@@ -71,14 +71,14 @@ window.ksbOne=new Promise(r=>setTimeout(r,900));      // 前の画面が、部�
 </head>
 <body>
 <canvas id="canvas" tabindex="0" data-t="nocanvas">お使いのブラウザでは表示できません。</canvas>
-<button id="cover" type="button"><img src="cover.png" alt="バイバイ！アニマルズ"><span id="bar"><i></i></span><span id="msg" data-t="load">読みこみ中…</span><span id="hint" data-t="turn">スマホを横にして持ってください</span></button>
+<button id="cover" type="button"><img src="cover.png" alt="バイバイ！アニマルズ"><span id="go" data-t="tap">はじめる</span><span id="bar"><i></i></span><span id="msg" data-t="load">読みこみ中…</span><span id="hint" data-t="turn">スマホを横にして持ってください</span></button>
 <script>ksbSay(ksbLang);delete document.getElementById('msg').dataset.t</script>
 <script src="peerjs.min.js"></script>
 <script src="p2p.js"></script>
 <script>
 // 分けて置いた大きなファイルを、つないで元に戻す
 {
-const PLAN={"index.wasm": ["wasm", 3, 32012415, 9538443], "index.pck": ["g506_", 17, 57585280, 54520596]},V='984d925a',real=window.fetch.bind(window);
+const PLAN={"index.wasm": ["wasm", 3, 32012415, 9538443], "index.pck": ["g507_", 17, 61162084, 57695660]},V='62f04865',real=window.fetch.bind(window);
 window.fetch=(u,o)=>{const name=String(u?.url||u).split('/').pop().split('?')[0],p=PLAN[name];if(!p)return real(u,o);
  const get=async i=>{const url=`data-${p[0]}${String(i).padStart(2,'0')}.bin?v=${V}`;for(let k=0;;k++){try{const r=await real(url);if(!r.ok)throw Error(r.status);return new Uint8Array(await r.arrayBuffer())}catch(e){if(k>3)throw e;await new Promise(r=>setTimeout(r,600*(k+1)))}}};
  const jobs=Array.from({length:p[1]},(_,i)=>get(i));jobs.forEach(j=>j.catch(()=>{}));let i=0;
@@ -160,14 +160,22 @@ if(!window.ksbP2P)(async()=>{try{room=await window.claude?.use?.('room')??null}c
 <script src="index.js"></script>
 <script>
 {
-const CONFIG={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":57585280,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};
+const CONFIG={"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":61162084,"index.wasm":32012415},"focusCanvas":false,"gdextensionLibs":[],"godotPoolSize":4};
 const cover=document.getElementById('cover'),msg=document.getElementById('msg'),bar=document.querySelector('#bar i'),canvas=document.getElementById('canvas');
-const fail=t=>{msg.textContent=t};
+const fail=t=>{cover.classList.remove('ready','go');cover.classList.add('bad');msg.textContent=t};
+// 「はじめる」は1回だけ。読みこみ中に押したら、終わりしだい、そのままメニューへ進む。キーボードとパッドのボタンでもよい
+let done=false,want=false,held=true;
+const pads=navigator.getGamepads?.bind(navigator),down=()=>{try{return pads?[...pads()].some(p=>p&&p.buttons.some(b=>b.pressed)):false}catch(e){return false}};
+if(pads)try{navigator.getGamepads=()=>held?[]:pads()}catch(e){}      // 表紙の裏のゲームに、パッドのボタンを渡さない
+const open_=()=>{if(cover.hidden)return;cover.hidden=true;canvas.focus();const free=()=>{if(down())setTimeout(free,30);else held=false};free()};
+const press=()=>{if(want||cover.hidden||cover.classList.contains('bad'))return;want=true;cover.classList.add('go');window.ksbFull?.();if(done)open_()};
+window.ksbShow=open_;      // はじめての人には、ゲームが表紙をどけて、注意書きを出す。そこの1回だけで、メニューへ進む
+cover.onclick=press;addEventListener('keydown',e=>{if(!cover.hidden&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(Tab|F\d+|Shift|Escape)$/.test(e.key)){e.preventDefault();e.stopImmediatePropagation();press()}},true);
+{let was=true;const see=()=>{if(cover.hidden)return;const d=down();if(d&&!was)press();was=d;setTimeout(see,50)};see()}
 const missing=Engine.getMissingFeatures({threads:false});
 if(missing.length)fail(ksbT('old'));
 else new Engine(CONFIG).startGame({onProgress(n,all){if(all>0&&!cover.classList.contains('ready')){bar.style.width=(n/all*100).toFixed(1)+'%';msg.textContent=n<all?`${ksbT('load')} ${(n/1048576).toFixed(0)}／${(all/1048576).toFixed(0)}MB`:ksbT('ready')}}})
- .then(()=>{cover.classList.add('ready');msg.textContent=ksbT('tap');const go=()=>{cover.hidden=true;canvas.focus();
-  window.ksbFull?.()};cover.onclick=go;cover.focus()})
+ .then(()=>{done=true;cover.classList.add('ready');if(want)open_();else if(!cover.hidden)cover.focus()})
  .catch(e=>fail(ksbT('fail')+(e?.message||e)));
 }
 </script>
